@@ -23,9 +23,14 @@ ENTRY = (
 
 
 def main() -> None:
+    # Gate guard: the sealed scorer only judges UTF-8 text of 1 to 180
+    # characters, so refuse to write an entry that would fail the gate.
+    encoded = ENTRY.encode("utf-8")
+    if not 1 <= len(ENTRY) <= 180:
+        raise SystemExit(f"entry is {len(ENTRY)} characters, outside the 1-180 gate")
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_bytes(ENTRY.encode("utf-8"))
+    (out_dir / "entry.txt").write_bytes(encoded)
 
 
 if __name__ == "__main__":
